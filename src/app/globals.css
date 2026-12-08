@@ -1,0 +1,336 @@
+@import "tailwindcss";
+
+/* ============================================================
+   upGrad School of Technology — Design Tokens (dark theme, site-wide)
+   ============================================================ */
+:root {
+  color-scheme: dark;
+
+  /* the fixed header: the red announcement strip, the "Latest at uGSOT"
+     ticker under it (together --top-h), then the bar (52px on phones and
+     tablets, 60px from lg); --nav-h is the whole height, and sticky
+     elements sit under it */
+  --strip-h: 28px; /* the red announcement strip */
+  --ticker-h: 36px; /* the "Latest at uGSOT" ticker under it */
+  --top-h: calc(var(--strip-h) + var(--ticker-h));
+  /* once the hero has scrolled away the strip slides up out of view
+     (html.strip-off, set by the Navbar) and the ticker and bar move up
+     into its place: --strip-off is how far */
+  --strip-off: 0px;
+  --nav-h: calc(var(--top-h) - var(--strip-off) + 52px);
+
+  /* Surfaces: the scroll story's near-black ground, cards a step up from it */
+  --canvas: #0b0b0c;
+  --surface: #121214;
+  --surface-sunken: #17181d;
+
+  /* Ink: white headings, softened body copy */
+  --ink: #ffffff;
+  --ink-body: rgb(255 255 255 / 0.68);
+  --ink-muted: rgb(255 255 255 / 0.5);
+
+  /* Brand */
+  --accent: #e7000b; /* upGrad red: the brand's #E7000B */
+  --topbar: var(--accent); /* announcement strip — brand red */
+  --accent-hover: #c70009;
+  --accent-soft: rgb(231 0 11 / 0.16); /* tinted background */
+
+  /* Lines */
+  --line: rgb(255 255 255 / 0.12);
+
+  /* Elevation */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-lg: 0 24px 64px -24px rgba(0, 0, 0, 0.7);
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --nav-h: calc(var(--top-h) - var(--strip-off) + 60px);
+  }
+}
+:root.strip-off {
+  --strip-off: var(--strip-h); /* the strip's whole height */
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-sunken: var(--surface-sunken);
+
+  --color-ink: var(--ink);
+  --color-body: var(--ink-body);
+  --color-muted: var(--ink-muted);
+
+  --color-accent: var(--accent);
+  --color-topbar: var(--topbar);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-soft: var(--accent-soft);
+
+  --color-line: var(--line);
+
+  --font-sans: var(--font-jakarta);
+  --font-display: var(--font-jakarta);
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+}
+
+/* .theme-dark: kept as a marker on sections built dark from the start; the
+   whole site uses the dark tokens above now, so it needs no overrides. */
+
+/* .theme-light: the page heroes that open on a sky photo (admission, uGNET,
+   FAQs, the dashboard banner) keep their light sky and dark type; the page
+   turns dark from their foot down (they fade into it). */
+.theme-light {
+  --canvas: #f4f4f4;
+  --surface: #ffffff;
+  --surface-sunken: #f4f4f1;
+  --ink: #0b0d12;
+  --ink-body: #3d4452;
+  --ink-muted: #6b7280;
+  --line: #ebebeb;
+  --accent-soft: #fff1f3;
+  color-scheme: light;
+}
+
+/* Base styles live in @layer base so Tailwind utilities (text-white, text-ink,
+   font-display …) always win over these element selectors. */
+@layer base {
+  html:not(.lenis) {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background: var(--canvas);
+    color: var(--ink-body);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* No `color` here on purpose: headings set their own via a utility
+     (text-ink, text-white …) so they work on light and on video/dark. */
+  h1,
+  h2,
+  h3,
+  h4 {
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+
+  ::selection {
+    background: var(--accent);
+    color: #fff;
+  }
+}
+
+/* Lenis's own rules (from lenis/dist/lenis.css, less its iframe rule, which
+   would block clicks in the video players), unlayered like the typeface
+   below: the page keeps its natural height, stopping Lenis (an open menu or
+   player) freezes the page, and panels that scroll on their own
+   (data-lenis-prevent) keep their overscroll to themselves */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-stopped {
+  overflow: clip;
+}
+html.lenis [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+/* Typeface is set unlayered on purpose: rules inside `@layer base` do not
+   apply in this Tailwind v4 + turbopack setup (the same reason heading colours
+   had to move out of it), so the font would silently fall back to system-ui. */
+html {
+  font-family: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Reusable primitives ---------------------------------------- */
+.container-page {
+  width: 100%;
+  max-width: 1280px;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+}
+@media (min-width: 1024px) {
+  .container-page {
+    padding-inline: 2.5rem;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.animate-rise {
+  animation: rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Infinite logo marquee, right-to-left.
+   The track renders the logo list twice, so translating it by exactly -50%
+   puts copy #2 where copy #1 started — the loop repeats with no visible seam. */
+@keyframes scroll-left {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+.marquee-mask {
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 48px,
+    #000 calc(100% - 48px),
+    transparent
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 48px,
+    #000 calc(100% - 48px),
+    transparent
+  );
+}
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: scroll-left 18s linear infinite;
+}
+/* No column-gap on the track: each copy carries its own trailing gap instead,
+   so one copy is exactly half the track and -50% lands seamlessly. */
+/* Pause on hover so the marks stay readable when someone looks at them. */
+.marquee-mask:hover .marquee-track {
+  animation-play-state: paused;
+}
+/* The alumni strips run full width, so their edges fade over a wider band. */
+.alumni-mask {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent);
+}
+
+/* Rotating conic-gradient border glow for primary CTAs (same technique as the
+   upGrad Framer hero): a large spinning gradient sits behind the button and the
+   solid fill is inset 1px on top, so only a sweeping sliver shows at the edge. */
+@keyframes border-spin {
+  from {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+.cta-glow {
+  animation: border-spin 4s linear infinite;
+}
+
+/* Hero reveal-on-load. Only hidden once the inline script in layout.tsx has
+   flagged JS, so no-JS visitors always see the content. If the bundle never
+   runs, the failsafe brings everything back after 3s. */
+@keyframes reveal-failsafe {
+  to {
+    visibility: visible;
+  }
+}
+.js [data-reveal] {
+  visibility: hidden;
+  animation: reveal-failsafe 0s 3s forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .js [data-reveal] {
+    visibility: visible;
+  }
+  .animate-rise {
+    animation: none;
+  }
+  .reveal-item {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .cta-glow {
+    animation: none;
+  }
+  .marquee-track {
+    animation: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* ICPC / IAIB slides: the current slide's bar fills over its play time,
+   then the next slide comes in (ICPC listens for the end). */
+@keyframes icpc-play {
+  from {
+    width: 0%;
+  }
+  to {
+    width: 100%;
+  }
+}
+.icpc-play {
+  animation-name: icpc-play;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+/* Headline word reveal (PageFX): each masked line gets room below for the
+   descenders (g, p, y), taken back with a negative margin so spacing holds. */
+.fx-line {
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
+}
+
+/* Mentor wall (from the 3D prologue): two rows of cards drifting in opposite
+   directions, pausing on hover. Each track renders its row twice, so -50% is
+   a seamless loop (the scroll-left keyframes above); the duration is set per
+   row inline, so both rows drift at the same speed. */
+.mentor-track {
+  animation: scroll-left 25s linear infinite;
+}
+.mentor-track-reverse {
+  animation-direction: reverse;
+}
+.mentor-marquee:hover .mentor-track {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mentor-track {
+    animation: none;
+  }
+}
+
+/* The page change (RouteVeil): a dark veil over each new page that lifts
+   away. Never shown without JS or under reduced motion; if the script never
+   runs, it clears itself after 2.5s. */
+.route-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  background: #0b0b0c;
+  pointer-events: none;
+  will-change: transform;
+  animation: veil-failsafe 0s 2.5s forwards;
+}
+@keyframes veil-failsafe {
+  to {
+    visibility: hidden;
+  }
+}
+html:not(.js) .route-veil {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .route-veil {
+    display: none;
+  }
+}
+
