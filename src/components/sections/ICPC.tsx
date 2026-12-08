@@ -364,9 +364,8 @@ const SHADES: RGB[] = [
   [255, 255, 255],
 ];
 
-/* the hero ring's colour sets (SceneStage's cycle): [band, lit side], each
-   held 4s and blended into the next over 1.6s, so the mosaic changes colour
-   with the hero */
+/* the site's particle colour sets (as in heroPalette): [band, lit side],
+   each held 4s and blended into the next over 1.6s */
 const hex = (h: string): RGB => {
   const n = parseInt(h.slice(1), 16);
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255];

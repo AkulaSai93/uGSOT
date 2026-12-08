@@ -8,6 +8,10 @@ const GLYPHS = "01{}[]<>/\\;:=+-*#$&|_~^%01010110";
 const CELL = 14;
 /** frames per second the field is redrawn at */
 const FPS = 40;
+/** phones redraw less often, to spare the battery */
+const FPS_PHONE = 30;
+/** the colours are cached in this many alpha steps */
+const STEPS = 40;
 
 type Props = {
   /** the glyphs' colour, as "r,g,b" */
@@ -41,6 +45,16 @@ export function GlyphField({ rgb = "231,0,11", className = "" }: Props) {
 
     // the cursor, eased toward where the mouse is (in CSS px of the canvas)
     const mouse = { x: -9999, y: -9999, tx: -9999, ty: -9999, on: 0, ton: 0 };
+
+    // every colour the glyphs can take, built once instead of per glyph
+    const tint = Array.from(
+      { length: STEPS + 1 },
+      (_, k) => `rgba(${rgb},${k / STEPS})`,
+    );
+    const hot = Array.from(
+      { length: STEPS + 1 },
+      (_, k) => `rgba(255,236,232,${k / STEPS})`,
+    );
 
     const pick = () => GLYPHS[(Math.random() * GLYPHS.length) | 0];
 
@@ -119,8 +133,8 @@ export function GlyphField({ rgb = "231,0,11", className = "" }: Props) {
           // the brightest glyphs go white-hot
           ctx.fillStyle =
             a > 0.62
-              ? `rgba(255,236,232,${Math.min(a, 1)})`
-              : `rgba(${rgb},${Math.min(a * 1.2, 1)})`;
+              ? hot[Math.min(STEPS, Math.round(a * STEPS))]
+              : tint[Math.min(STEPS, Math.round(a * 1.2 * STEPS))];
           ctx.fillText(chars[j * cols + i], x, y);
         }
       }
@@ -168,7 +182,7 @@ export function GlyphField({ rgb = "231,0,11", className = "" }: Props) {
     const start = performance.now();
     const loop = (now: number) => {
       raf = requestAnimationFrame(loop);
-      if (!visible || now - last < 1000 / FPS) return;
+      if (!visible || now - last < 1000 / (w < 640 ? FPS_PHONE : FPS)) return;
       last = now;
       draw((now - start) / 1000);
     };
@@ -190,6 +204,10 @@ export function GlyphField({ rgb = "231,0,11", className = "" }: Props) {
   }, [rgb]);
 
   return (
-    <canvas ref={canvas} aria-hidden className={`block size-full ${className}`} />
+    <canvas
+      ref={canvas}
+      aria-hidden
+      className={`block size-full ${className}`}
+    />
   );
 }

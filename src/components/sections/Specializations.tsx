@@ -64,18 +64,12 @@ const src = (img: string) => `/images/specializations/v14/${img}.jpg`;
  * its card (4px corners) under one even dark wash (after Polaris), with
  * the specialisation's name large and a line of copy. Hovering a card
  * slowly zooms its photo.
- *
- * Opaque: the shared particle scene behind the story (driven by the hero)
- * doesn't show here.
  */
 export function Specializations() {
   const root = useRef<HTMLElement>(null);
 
   useGSAP(
     () => {
-      // (the particle scene's ring → cloud → globe is driven by the hero
-      // now; this section is opaque, so it no longer writes the scene)
-
       const mm = gsap.matchMedia();
       mm.add("(prefers-reduced-motion: no-preference)", () => {
         gsap.from("[data-head] > *", {

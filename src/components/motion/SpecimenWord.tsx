@@ -169,9 +169,7 @@ export function SpecimenWord({
     <span
       ref={host}
       className="relative inline-block"
-      style={
-        d ? { width: d.w, height: h, verticalAlign: -d.desc } : undefined
-      }
+      style={d ? { width: d.w, height: h, verticalAlign: -d.desc } : undefined}
     >
       <span className={d ? "sr-only" : "invisible"}>{children}</span>
       {d && (

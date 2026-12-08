@@ -95,15 +95,14 @@ export function Hero() {
 
       mm.add("(prefers-reduced-motion: no-preference)", () => {
         const tl = gsap.timeline({ defaults: { ease: "expo.out" } });
-        tl
-          // the headline rises in word by word, the film pops into its pill,
-          // the rest fades up
-          .fromTo(
-            q("[data-reveal='word']"),
-            { yPercent: 110, autoAlpha: 0 },
-            { yPercent: 0, autoAlpha: 1, duration: 1.15, stagger: 0.06 },
-            0.1,
-          )
+        // the headline rises in word by word, the film pops into its pill,
+        // the rest fades up
+        tl.fromTo(
+          q("[data-reveal='word']"),
+          { yPercent: 110, autoAlpha: 0 },
+          { yPercent: 0, autoAlpha: 1, duration: 1.15, stagger: 0.06 },
+          0.1,
+        )
           .fromTo(
             media.current,
             { scale: 0, autoAlpha: 0 },
@@ -241,7 +240,7 @@ export function Hero() {
 
         <div className="relative z-10 flex h-full flex-col pt-[52px] lg:pt-[60px]">
           <div className="container-page flex min-h-0 w-full flex-1 flex-col items-center justify-center pb-3 text-center">
-            {/* ------------------------------------------------ the copy */}
+            {/* -------------------------------------------- the headline */}
             <h1 className="font-display text-[clamp(34px,min(6.6vw,10.5vh),104px)] font-semibold leading-[1.18] tracking-[-0.04em] max-sm:text-[10vw] max-sm:leading-[1.12]">
               <span className="hero-line-1 flex items-center justify-center gap-[0.2em]">
                 <span className="hero-line-1-text inline-block whitespace-nowrap">
@@ -254,7 +253,7 @@ export function Hero() {
                 <span
                   ref={pill}
                   aria-hidden
-                  className="inline-block h-[0.74em] w-[1.9em] shrink-0 translate-y-[0.04em] rounded-full max-sm:hidden"
+                  className="inline-block h-[0.6em] w-[1.9em] shrink-0 translate-y-[0.04em] rounded-full max-sm:hidden"
                 />
               </span>{" "}
               {/* desktop: "The school of tomorrow." on one line; phones: "The
@@ -292,7 +291,6 @@ export function Hero() {
                 curriculum updated periodically so it never falls a year behind
                 the industry.
               </p>
-
 
               <p
                 data-reveal="fade"
@@ -336,7 +334,7 @@ export function Hero() {
             </div>
           </div>
 
-          {/* ------------------------- the company logos, the full width */}
+          {/* ------------------------------- the company logos, centred */}
           <div className="hero-logos mx-auto w-full max-w-[min(900px,calc(100%-32px))] pb-[clamp(12px,2.6vh,32px)]">
             <div data-reveal="fade">
               <CompanyLogos

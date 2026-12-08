@@ -20,7 +20,7 @@ import { BLEND, C, PALETTE } from "./look";
  */
 const TEXT = "upGradSOT";
 
-/* the hero ring's colour sets (SceneStage), [band, lit side, arc] */
+/* the particle colour sets (as in heroPalette), [band, lit side, arc] */
 const CYCLE = [
   [PALETTE.indigo, PALETTE.teal, PALETTE.arc],
   ["#4fd6a0", "#b4f5c9", "#e6ff9a"],

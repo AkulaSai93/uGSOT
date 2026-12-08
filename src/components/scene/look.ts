@@ -1,7 +1,6 @@
 import * as THREE from "three";
 
-/* the particle look, shared by the hero's scene (SceneStage) and the
-   footer's wordmark (FooterWordmark) */
+/* the particle look of the footer's wordmark (FooterWordmark) */
 
 /* sampled from the Figma hero (node 47:138), same as the 3D prologue; raw sRGB */
 export const C = (hex: string) => {
